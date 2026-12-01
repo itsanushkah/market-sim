@@ -118,9 +118,22 @@ takes 10-16 s when the laptop is fresh, and minutes when memory is full.
 
 1. Restart the laptop, plug it in, and close everything except a terminal, the browser and Ollama.
 2. `ollama run qwen2.5:3b "hi"` once to load the model, then `streamlit run dashboard/app.py`.
-3. In "Run it live", use the small market with 1 period and 4 rounds (24 decisions, about 6 minutes), or tick
-   "Reuse saved AI answers" to replay a run you did earlier with the same settings.
+3. In "Run it live", use the small market, AI agents, analyst on, 1 period, 4 rounds, seed 0. With "Reuse saved
+   AI answers" ticked it replays real model answers saved from an earlier run with exactly these settings, so it
+   finishes in about 20 seconds (the saved answers live in `.llm_cache/` on the laptop that made them). Unticked, every answer is generated fresh (24 decisions, about 6 minutes).
 4. If anything goes wrong, the "Replay a saved run" tab needs no model.
+
+### Two-minute TA demo
+
+The TA demo is a 1-2 minute walkthrough, so use saved answers rather than waiting on the model.
+
+1. **Tab 1, "What is this?" (20 s).** Buyers and sellers each know only their own value or cost; an analyst agent reads their
+   price guesses and broadcasts a consensus estimate. Goal: trade at the fair price that nobody can see.
+2. **Tab 2, "Run it live" (60 s).** Settings from step 3 above with "Reuse saved AI answers" ticked, then Start. Point
+   at one trader's decision and reasoning, the analyst's estimate and how much disagreement it reports, and
+   the trades landing on the price chart.
+3. **Tab 4, "Compare setups" (30 s).** The result: AI traders with the analyst captured 94.6% of the possible gains, against
+   86.1% without the analyst and 77.3% for random traders (full 10-trader market; 5 runs per AI setup, 10 for random).
 
 ## Experimental conditions
 
