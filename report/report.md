@@ -5,7 +5,7 @@ subtitle: "A multi-agent market simulation with a coordinating analyst agent"
 
 <div class="titleblock">
 <p class="course">CMPSC 448 Final Project: Multi-Agent AI for Solving Real-World Problems</p>
-<p><strong>Team leader:</strong> Anushka Shrivastava (individual project)</p>
+<p><strong>Team leader:</strong> Anushka Shrivastava (individual project) &nbsp;·&nbsp; <strong>TA:</strong> Saatvik Pradhan</p>
 <p><strong>Code:</strong> github.com/itsanushkah/market-sim &nbsp;·&nbsp; <strong>Demo:</strong> Streamlit dashboard (<code>streamlit run dashboard/app.py</code>)</p>
 <p>December 2026</p>
 </div>
