@@ -66,7 +66,7 @@ no-analyst ablation, 3 for no communication, 5 for the planner and 10 for ZI-C. 
   centralized LLM planner.
 - **Communication** (`comms/bus.py`): `beliefs`, `analyst` and optional `chat` channels. Every message is
   logged.
-- **LLM client** (`llm/client.py`): Ollama, Claude API or mock backend, with an on-disk response cache,
+- **LLM client** (`llm/client.py`): Ollama or mock backend, with an on-disk response cache,
   token accounting and tolerant JSON parsing.
 - **Evaluation** (`analysis/`): efficiency, price RMSD, Smith's α, surplus split, rationality rates, figures,
   reasoning excerpts and an architecture diagram.
@@ -85,7 +85,6 @@ Pick an LLM backend with `--backend`:
 | Backend | Cost | Setup | Use for |
 |---|---|---|---|
 | `ollama` | free, local | install [Ollama](https://ollama.com), then `ollama pull qwen2.5:3b` | all reported results |
-| `anthropic` | paid | `export ANTHROPIC_API_KEY=...` | stronger-model runs |
 | `mock` | free, instant | none | tests and pipeline checks only; **not an LLM, never a result** |
 
 ```bash
@@ -155,7 +154,7 @@ Q\* = 11, P\* = 100, maximum surplus 600.
 market/        order book, auctioneer (round loop), market configs, equilibrium calculator
 agents/        LLM trader, analyst, ZI traders, centralized planner, personas, shared interface
 comms/         message bus (beliefs / analyst / chat channels)
-llm/           LLM client: Ollama, Claude API, mock; cache; usage tracking
+llm/           LLM client: Ollama, mock; cache; usage tracking
 experiments/   runner, YAML configs, laptop experiment plan
 analysis/      metrics, plots, diagram, reasoning excerpts, metric recompute
 dashboard/     Streamlit replay of logged runs

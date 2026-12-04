@@ -1,9 +1,9 @@
 """Single entry point for every LLM call in the project.
 
 Features
-- Backends: "anthropic" (Claude API), "ollama" (free local open models, e.g. qwen2.5:3b),
-  or "mock" (deterministic heuristic, free; used for tests and dry runs).
-- Structured JSON output via output_config.format (json_schema), so agents always get parseable actions.
+- Backends: "ollama" (free local open models, e.g. qwen2.5:3b) or "mock" (deterministic heuristic, free;
+  used for tests and dry runs).
+- Structured JSON output (Ollama's `format` = JSON schema), so agents always get parseable actions.
 - Disk cache keyed on the full request: re-running a seed costs nothing and gives identical results.
 - Usage accounting (calls, tokens, estimated $) per agent, written to results/<exp>/<seed>/llm_usage.json.
 - Refusals and errors never crash a run: the call returns None and the agent falls back to "pass".
@@ -21,15 +21,8 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Callable
 
-# $ per 1M tokens (input, output). Update if pricing changes.
-PRICING = {
-    "claude-opus-5-5": (4.00, 20.00),
-    "claude-sonnet-5-5": (2.00, 10.00),
-    "claude-haiku-5-5": (0.10, 0.50),
-    "claude-fable-5-1": (10.00, 50.00),
-}
-# Server-side refusal fallback is supported on these models (not Haiku).
-FALLBACK_MODELS = {"claude-opus-5-5", "claude-sonnet-5-5", "claude-fable-5-1"}
+# $ per 1M tokens (input, output). Local models are free, so this is empty; add entries for paid models.
+PRICING: dict[str, tuple[float, float]] = {}
 
 
 def parse_json_lenient(text: str, schema: dict) -> dict | None:
@@ -53,8 +46,8 @@ def parse_json_lenient(text: str, schema: dict) -> dict | None:
 
 @dataclass
 class LLMSettings:
-    backend: str = "mock"            # "anthropic" | "ollama" | "mock"
-    model: str = "claude-opus-5-5"
+    backend: str = "mock"            # "ollama" | "mock"
+    model: str = "qwen2.5:3b"
     effort: str = "low"              # low | medium | high | xhigh | max
     max_tokens: int = 4000
     cache_dir: str = ".llm_cache"
@@ -87,11 +80,8 @@ class LLMClient:
         self.s = settings
         self.usage = Usage()
         self._lock = threading.Lock()
-        self._client = None
-        if settings.backend == "anthropic":
-            import anthropic
-            self._anthropic = anthropic
-            self._client = anthropic.Anthropic(max_retries=4)
+        if settings.backend not in ("ollama", "mock"):
+            raise ValueError(f"unknown LLM backend {settings.backend!r}; use 'ollama' or 'mock'")
         self.cache_path = Path(settings.cache_dir)
         if settings.use_cache:
             self.cache_path.mkdir(parents=True, exist_ok=True)
@@ -117,10 +107,7 @@ class LLMClient:
                 self.usage.cache_hits += 1
             return cached
 
-        if self.s.backend == "ollama":
-            result, in_tok, out_tok = self._call_ollama(system, user, schema)
-        else:
-            result, in_tok, out_tok = self._call_anthropic(system, user, schema)
+        result, in_tok, out_tok = self._call_ollama(system, user, schema)
         with self._lock:
             self.usage.input_tokens += in_tok
             self.usage.output_tokens += out_tok
@@ -135,50 +122,6 @@ class LLMClient:
         return result
 
     # ------------------------------------------------------------------
-    def _call_anthropic(self, system: str, user: str, schema: dict) -> tuple[dict | None, int, int]:
-        a = self._anthropic
-        kwargs = dict(
-            model=self.s.model,
-            max_tokens=self.s.max_tokens,
-            system=system,
-            messages=[{"role": "user", "content": user}],
-            output_config={"effort": self.s.effort,
-                           "format": {"type": "json_schema", "schema": schema}},
-        )
-        try:
-            if self.s.model in FALLBACK_MODELS:
-                # Server-side fallback: if a safety classifier declines, the API retries on another model.
-                resp = self._client.beta.messages.create(
-                    betas=["server-side-fallback-2026-07-01"], fallbacks="default", **kwargs)
-            else:
-                resp = self._client.messages.create(**kwargs)
-        except a.BadRequestError as e:
-            print(f"[llm] bad request: {e.message}")
-            return None, 0, 0
-        except (a.AuthenticationError, a.PermissionDeniedError) as e:
-            raise RuntimeError("Claude API credentials missing or invalid. Set ANTHROPIC_API_KEY "
-                               "or run `ant auth login`, or use --backend mock.") from e
-        except a.RateLimitError:
-            print("[llm] rate limited after retries; agent will pass this turn")
-            return None, 0, 0
-        except a.APIStatusError as e:
-            print(f"[llm] API error {e.status_code}: {e.message}")
-            return None, 0, 0
-        except a.APIConnectionError:
-            print("[llm] connection error; agent will pass this turn")
-            return None, 0, 0
-
-        in_tok, out_tok = resp.usage.input_tokens, resp.usage.output_tokens
-        if resp.stop_reason in ("refusal", "max_tokens"):
-            return None, in_tok, out_tok
-        text = next((b.text for b in resp.content if b.type == "text"), None)
-        if text is None:
-            return None, in_tok, out_tok
-        try:
-            return json.loads(text), in_tok, out_tok
-        except json.JSONDecodeError:
-            return None, in_tok, out_tok
-
     def _call_ollama(self, system: str, user: str, schema: dict) -> tuple[dict | None, int, int]:
         """Local model via Ollama's /api/chat. `format` = JSON schema constrains the output (Ollama >= 0.5)."""
         host = os.environ.get("OLLAMA_HOST", "http://localhost:11434")

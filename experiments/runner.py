@@ -148,7 +148,7 @@ def main():
     ap.add_argument("--config", help="experiment YAML")
     ap.add_argument("--all", help="run every *.yaml under this directory")
     ap.add_argument("--seeds", type=int, nargs="*", help="override seeds in config")
-    ap.add_argument("--backend", choices=["mock", "anthropic", "ollama"], help="override llm.backend")
+    ap.add_argument("--backend", choices=["mock", "ollama"], help="override llm.backend")
     ap.add_argument("--model", help="override llm.model")
     ap.add_argument("--periods", type=int, help="override session.n_periods (short test runs)")
     ap.add_argument("--rounds", type=int, help="override session.rounds_per_period")

@@ -48,7 +48,7 @@ def main(out: Path = Path("report/figures/architecture.png")) -> None:
         "competitive equilibrium (ground truth)\nefficiency, price RMSD, Smith's alpha\nsurplus split, clip / error rates\n"
         "vs ZI-C, ZI-U, oracle,\ncentralized LLM", GREY)
     box(ax, 0.2, 0.2, 2.6, 1.25, "LLM client",
-        "Ollama (local) | Claude API | mock\nJSON-schema output, cache,\ntoken + cost accounting", GREY)
+        "Ollama (local) | mock\nJSON-schema output, cache,\ntoken + cost accounting", GREY)
 
     arrow(ax, (2.8, 3.6), (3.9, 4.2), "beliefs, chat", ly=0.12)
     arrow(ax, (7.3, 4.3), (6.3, 4.3), "estimate", ly=0.13)

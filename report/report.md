@@ -196,7 +196,7 @@ agent order, and a free mock backend used only for tests.
 - Python 3.11, about 2,600 lines across `market/`, `agents/`, `comms/`, `llm/`, `experiments/`, `analysis/`,
   `dashboard/` and `tests/`. 26 unit and end-to-end tests (market, agents, runner, analysis pipeline, dashboard) run without a model.
 - LLM backends: local open-weight model through Ollama (qwen2.5:3b, used for all reported results because of
-  budget), the Claude API (implemented, not used for results) and the mock backend.
+  budget) and a mock backend used only for tests.
 - Each run writes its config, market, every order (with the agent's reasoning), trades, bus messages, analyst
   history, LLM usage and metrics to `results/<experiment>/seed_<k>/`.
 - A Streamlit dashboard (`dashboard/app.py`) is used for the demo. It has four tabs: a plain-language
